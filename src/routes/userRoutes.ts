@@ -6,17 +6,24 @@ import {
   updateUserController,
 } from "../controllers/userControllers";
 import { getUserById } from "../services/userService";
+import {
+  createUserSchema,
+  getUserSchema,
+  getUsersQuerySchema,
+  updateUserSchema,
+} from "../validations/userSchemas";
+import { validate } from "../middlewares/validate";
 
 const router = Router();
 
-router.get("/api/users", getAllUsersController);
+router.get("/", validate(getUsersQuerySchema), getAllUsersController);
 
-router.get("/api/users/:id", getUserById);
+router.get("/:id", validate(getUserSchema), getUserById);
 
-router.post("/api/users", createUserController);
+router.post("/", validate(createUserSchema), createUserController);
 
-router.put("/api/users/:id", updateUserController);
+router.put("/:id", validate(updateUserSchema), updateUserController);
 
-router.delete("/api/users/:id", deleteUserController);
+router.delete("/:id", validate(getUserSchema), deleteUserController);
 
 export default router;

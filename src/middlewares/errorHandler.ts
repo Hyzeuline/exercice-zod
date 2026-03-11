@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import { ZodError } from "zod";
 
 const errorHandler = (
   err: any,
@@ -35,6 +36,20 @@ const errorHandler = (
   if (err.message && err.message.includes("Impossible de supprimer")) {
     return res.status(400).json({
       message: err.message,
+    });
+  }
+
+  //Erreur de validation Zod
+  if (err instanceof ZodError) {
+    return res.status(400).json({
+      success: false,
+      message: "Erreur de validation",
+      errors: err.issues.map(e => {
+        return {
+          field: e.path.join("."),
+          message: e.message,
+        };
+      }),
     });
   }
 
